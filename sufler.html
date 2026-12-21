@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тренажер оратора: Театральный Вестник</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f1115; color: #e2e8f0; margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; }
+        #app-container { width: 100%; max-width: 950px; }
+        
+        /* Стили табов */
+        .tabs-container { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; justify-content: center; }
+        .tab-btn { background: #232730; color: #a0aec0; border: 1px solid #4a5568; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.2s; }
+        .tab-btn:hover { background: #2d3748; color: #fff; }
+        .tab-btn.active { background: #3182ce; color: #fff; border-color: #63b3ed; box-shadow: 0 0 10px rgba(49,130,206,0.3); }
+
+        .day-section { display: none; }
+        .day-section.active { display: block; }
+
+        .section-box { background: #1a1d24; border: 1px solid #2d3748; border-radius: 10px; padding: 25px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h1, h2, h3 { color: #f7fafc; margin-top: 0; }
+        h1 { font-size: 28px; text-align: center; color: #f6ad55; margin-bottom: 20px; }
+        h2 { font-size: 20px; border-bottom: 2px solid #2d3748; padding-bottom: 8px; margin-bottom: 15px; color: #63b3ed; }
+        
+        .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .method-grid { grid-template-columns: 1fr; } }
+        
+        .method-card { background: #232730; padding: 15px; border-radius: 8px; border-left: 4px solid #4a5568; }
+        .method-card.acting { border-left-color: #f6ad55; }
+        .method-card.mnemo { border-left-color: #63b3ed; }
+        .method-card.voice { border-left-color: #68d391; }
+
+        #teleprompter { height: 500px; background: #0a0c10; border: 2px solid #2d3748; padding: 30px; overflow-y: auto; font-size: 20px; line-height: 1.8; border-radius: 8px; position: relative; margin-bottom: 20px; }
+        
+        .role-tag { font-weight: bold; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; margin-right: 6px; }
+        .tag-gnome { background: #4338ca; color: #e0e7ff; }
+        .tag-wizard { background: #065f46; color: #d1fae5; }
+        .tag-dragon { background: #7c2d12; color: #ffedd5; }
+        .tag-trickster { background: #581c87; color: #f3e8ff; }
+
+        .news-block { margin-bottom: 45px; border-bottom: 1px solid #2d3748; padding-bottom: 30px; }
+        .news-title { font-size: 22px; color: #f6ad55; margin-bottom: 12px; }
+        
+        .real-life { background: #1e293b; border-left: 4px solid #63b3ed; padding: 12px 16px; margin: 12px 0; font-size: 17px; color: #bee3f8; border-radius: 0 6px 6px 0; }
+        .acting-note { font-style: italic; color: #a0aec0; margin: 8px 0; font-size: 16px; }
+        
+        #controls { background: #1a1d24; border: 1px solid #2d3748; padding: 15px; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: center; position: sticky; bottom: 15px; z-index: 10; flex-direction: column; }
+        .controls-row { display: flex; gap: 15px; width: 100%; justify-content: center; align-items: center; }
+        
+        button { padding: 12px 25px; font-size: 16px; cursor: pointer; border-radius: 6px; border: none; background: #3182ce; color: white; font-weight: bold; transition: background 0.2s; }
+        button:hover { background: #2b6cb0; }
+        #provocation-btn { background: #dd6b20; }
+        #provocation-btn:hover { background: #c05621; }
+        
+        #timer { font-size: 24px; color: #f6ad55; font-family: monospace; background: #0a0c10; padding: 5px 15px; border-radius: 5px; border: 1px solid #4a5568; }
+        
+        #provocation-banner { background: #9b2c2c; color: white; padding: 15px; margin-top: 15px; border-radius: 6px; text-align: center; font-weight: bold; display: none; font-size: 18px; animation: pulse 1s infinite; width: 100%; box-sizing: border-box; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.8; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <h1>ТЕАТРАЛЬНЫЙ ВЕСТНИК: АРХИВ АРКАДИИ</h1>
+
+    <!-- Верхний блок вкладок -->
+    <div class="tabs-container top-tabs">
+        <!-- Генерируем 14 вкладок -->
+        <button class="tab-btn active" onclick="switchDay(1)">День 1</button>
+        <button class="tab-btn" onclick="switchDay(2)">День 2</button>
+        <button class="tab-btn" onclick="switchDay(3)">День 3</button>
+        <button class="tab-btn" onclick="switchDay(4)">День 4</button>
+        <button class="tab-btn" onclick="switchDay(5)">День 5</button>
+        <button class="tab-btn" onclick="switchDay(6)">День 6</button>
+        <button class="tab-btn" onclick="switchDay(7)">День 7</button>
+        <button class="tab-btn" onclick="switchDay(8)">День 8</button>
+        <button class="tab-btn" onclick="switchDay(9)">День 9</button>
+        <button class="tab-btn" onclick="switchDay(10)">День 10</button>
+        <button class="tab-btn" onclick="switchDay(11)">День 11</button>
+        <button class="tab-btn" onclick="switchDay(12)">День 12</button>
+        <button class="tab-btn" onclick="switchDay(13)">День 13</button>
+        <button class="tab-btn" onclick="switchDay(14)">День 14</button>
+    </div>
+
+    <!-- ТЕЛЕПРОМПТЕР -->
+    <div id="teleprompter">
+
+        <!-- ДЕНЬ 1 (Полностью заполнен) -->
+        <div id="day-1-section" class="day-section active">
+            
+            <!-- БЛОК МЕТОДОЛОГИИ (актуален для старта) -->
+            <div class="section-box">
+                <h2>МЕТОДИЧЕСКИЙ БЛОК: КАК РАБОТАТЬ С МАТЕРИАЛОМ</h2>
+                <div class="method-grid">
+                    <div class="method-card acting">
+                        <h3>1. Актерское переключение</h3>
+                        <p><strong>Гном:</strong> грудной голос, низкий тембр. <strong>Мудрец:</strong> глубокое дыхание. <strong>Дракон:</strong> агрессивная атака звука. <strong>Трикстер:</strong> быстрый темп, смена интонации.</p>
+                    </div>
+                    <div class="method-card voice">
+                        <h3>2. Голосовая адаптация</h3>
+                        <p>Выполняйте «Драконий выдох» и утрированное «Тро-ло-ло». Опора звука из живота.</p>
+                    </div>
+                    <div class="method-card mnemo">
+                        <h3>3. Мнемотехника</h3>
+                        <p>Привязывайте абстрактные понятия (налоги, выгорание) к гипертрофированным визуальным образам.</p>
+                    </div>
+                    <div class="method-card">
+                        <h3>4. Работа с реальностью</h3>
+                        <p>Форма — фэнтези, эмоция и подтекст — реальная жизнь.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h2>ДЕНЬ ПЕРВИЙ: КРИЗИСЫ И ГРАНИЦЫ</h2>
+
+            <div class="news-block">
+                <div class="news-title">Сюжет 1: Забастовка облачных драконов</div>
+                <p class="acting-note">Голос: [ДРАКОН] — напор, возмущение, переход на хрип.</p>
+                <p><span class="role-tag tag-dragon">ДРАКОН</span> Мы прекращаем полив королевства! Налог на выпуск молний стал неподъемным, искры выдают по талонам! Если завтра не снизят пошлину, все замки покроются инеем!</p>
+                <div class="real-life"><strong>Реальная жизнь (Выгорание и границы):</strong> История о том, как гиперответственные люди тянут все процессы на себе, пока не наступает истощение.</div>
+                <p class="acting-note">Голос: [МУДРЕЦ] — тихо, веско, замедляя темп.</p>
+                <p><span class="role-tag tag-wizard">МУДРЕЦ</span> Когда молчат те, кто давал энергию, тьма наступает не из-за зла, а из-за усталости.</p>
+            </div>
+
+            <div class="news-block">
+                <div class="news-title">Сюжет 2: Восстание зачарованных зеркал</div>
+                <p class="acting-note">Голос: [ГНОМ] — отрывисто, басовито.</p>
+                <p><span class="role-tag tag-gnome">ГНОМ</span> Наша гильдия зеркальщиков отказывается отражать придворных льстецов! Требуем настройки фильтров на показ чистой правды!</p>
+                <div class="real-life"><strong>Реальная жизнь (Отказ от иллюзий):</strong> Работа с психологическими защитами. Как трудно признать свои ошибки.</div>
+                <p><span class="role-tag tag-trickster">ТРИКСТЕР</span> Если стекло показывает морщины, глупо ругать мастера, государству придется либо меняться, либо жить в темноте!</p>
+            </div>
+            
+            <!-- Сюжеты 3-10 добавляются по аналогии -->
+            <div style="font-size: 15px; color: #a0aec0; text-align: center; padding: 20px;">[Здесь размещаются сюжеты 3–10 первого дня]</div>
+        </div>
+
+        <!-- ДЕНЬ 2 (Полностью заполнен) -->
+        <div id="day-2-section" class="day-section">
+            <h2>ДЕНЬ ВТОРОЙ: ТРАНСФОРМАЦИЯ И ОТНОШЕНИЯ</h2>
+
+            <div class="news-block">
+                <div class="news-title">Сюжет 11: Алхимик и эликсир абсолютной правоты</div>
+                <p><span class="role-tag tag-wizard">АЛХИМИК</span> Я создал его! Эликсир, после которого любой спор заканчивается вашей победой! Никаких сомнений, только абсолютная уверенность!</p>
+                <div class="real-life"><strong>Реальная жизнь (Гибкость мышления):</strong> Токсичная правота. Желание всегда выигрывать споры убивает близость.</div>
+                <p><span class="role-tag tag-trickster">ТРИКСТЕР</span> Прекрасно! Выпьешь такой эликсир, и вокруг мгновенно не останется ни одного друга.</p>
+            </div>
+
+            <div class="news-block">
+                <div class="news-title">Сюжет 12: Королевство тишины</div>
+                <p class="acting-note">Голос: [МУДРЕЦ] — вкрадчиво, шепотом.</p>
+                <p><span class="role-tag tag-wizard">МУДРЕЦ</span> Жители перестали спорить, но перестали и петь. Дома стоят полные, но пустые внутри. Мы забыли звук чужого смеха.</p>
+                <div class="real-life"><strong>Реальная жизнь (Подавление эмоций):</strong> Когда в семье или коллективе гасятся любые конфликты, вместе с ними уходит и искренняя радость.</div>
+            </div>
+
+            <!-- Сюжеты 13-20 добавляются по аналогии -->
+            <div style="font-size: 15px; color: #a0aec0; text-align: center; padding: 20px;">[Здесь размещаются сюжеты 13–20 второго дня]</div>
+        </div>
+
+        <!-- ДНИ 3 - 14 (Каркасы для заполнения) -->
+        <!-- Создаем блоки для дней 3 по 14 -->
+        <script>
+            // Генерируем блоки дней 3-14 автоматически, чтобы не раздувать код
+            for(let i = 3; i <= 14; i++) {
+                document.write(`
+                    <div id="day-${i}-section" class="day-section">
+                        <h2>ДЕНЬ ${i}: ПРОДОЛЖЕНИЕ ТРЕНИРОВКИ</h2>
+                        <div class="news-block">
+                            <div class="news-title">Сюжет ${(i-1)*10 + 1}: Ожидает наполнения</div>
+                            <p>Вставьте сюда текст новости для Сюжета 1 дня ${i}.</p>
+                            <div class="real-life"><strong>Реальная жизнь:</strong> Опишите здесь психологический или бытовой смысл для этого сюжета.</div>
+                        </div>
+                        <p style="text-align: center; color: #718096;">Остальные сюжеты дня ${i} вы можете добавить по аналогии.</p>
+                    </div>
+                `);
+            }
+        </script>
+
+    </div>
+
+    <!-- Блок управления и нижние вкладки -->
+    <div id="controls">
+        <!-- Нижний блок вкладок -->
+        <div class="tabs-container bottom-tabs">
+            <button class="tab-btn active" onclick="switchDay(1)">День 1</button>
+            <button class="tab-btn" onclick="switchDay(2)">День 2</button>
+            <button class="tab-btn" onclick="switchDay(3)">День 3</button>
+            <button class="tab-btn" onclick="switchDay(4)">День 4</button>
+            <button class="tab-btn" onclick="switchDay(5)">День 5</button>
+            <button class="tab-btn" onclick="switchDay(6)">День 6</button>
+            <button class="tab-btn" onclick="switchDay(7)">День 7</button>
+            <button class="tab-btn" onclick="switchDay(8)">День 8</button>
+            <button class="tab-btn" onclick="switchDay(9)">День 9</button>
+            <button class="tab-btn" onclick="switchDay(10)">День 10</button>
+            <button class="tab-btn" onclick="switchDay(11)">День 11</button>
+            <button class="tab-btn" onclick="switchDay(12)">День 12</button>
+            <button class="tab-btn" onclick="switchDay(13)">День 13</button>
+            <button class="tab-btn" onclick="switchDay(14)">День 14</button>
+        </div>
+
+        <div class="controls-row">
+            <button onclick="toggleScroll()">Старт / Пауза</button>
+            <button id="provocation-btn" onclick="triggerProvocation()">Перебить!</button>
+            <div id="timer">00:00</div>
+        </div>
+
+        <div id="provocation-banner">ВНИМАНИЕ, ПРОВОКАЦИЯ: Срочно объяснись!</div>
+    </div>
+
+</div>
+
+<script>
+    let isScrolling = false;
+    let scrollInterval;
+    let seconds = 0;
+    let timerInterval;
+
+    // Функция переключения дней (табов)
+    function switchDay(dayNumber) {
+        // Убираем активные классы у всех кнопок
+        const allButtons = document.querySelectorAll('.tab-btn');
+        allButtons.forEach(btn => btn.classList.remove('active'));
+
+        // Убираем активные классы у всех секций дней
+        const allSections = document.querySelectorAll('.day-section');
+        allSections.forEach(section => section.classList.remove('active'));
+
+        // Добавляем активный класс кнопкам выбранного дня (и вверху, и внизу)
+        const buttonsToActivate = document.querySelectorAll(`.tabs-container .tab-btn:nth-child(${dayNumber})`);
+        buttonsToActivate.forEach(btn => btn.classList.add('active'));
+
+        // Добавляем активный класс нужной секции
+        const targetSection = document.getElementById(`day-${dayNumber}-section`);
+        if (targetSection) {
+            targetSection.classList.add('active');
+        }
+
+        // Скроллим суфлер в начало при смене дня
+        const prompter = document.getElementById('teleprompter');
+        prompter.scrollTop = 0;
+    }
+
+    function toggleScroll() {
+        const prompter = document.getElementById('teleprompter');
+        if (isScrolling) {
+            clearInterval(scrollInterval);
+            clearInterval(timerInterval);
+            isScrolling = false;
+        } else {
+            isScrolling = true;
+            timerInterval = setInterval(() => {
+                seconds++;
+                let mins = Math.floor(seconds / 60);
+                let secs = seconds % 60;
+                document.getElementById('timer').innerText = 
+                    (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+            }, 1000);
+            
+            scrollInterval = setInterval(() => {
+                prompter.scrollTop += 1;
+                if (prompter.scrollTop + prompter.clientHeight >= prompter.scrollHeight) {
+                    prompter.scrollTop = 0;
+                }
+            }, 80);
+        }
+    }
+
+    function triggerProvocation() {
+        const box = document.getElementById('provocation-banner');
+        const phrases = [
+            "Звучит неубедительно, докажи фактами!",
+            "А кто за это будет платить?",
+            "Срочно меняем тему, эфир горит!",
+            "Ты уверен в своих источниках?",
+            "Это всё сказки, переходи к сути!",
+            "А что скажут хейтеры на это?",
+            "Подожди, тут полный бред, повтори начало!"
+        ];
+        box.innerText = "ПРОВЕРКА РЕАКЦИИ: " + phrases[Math.floor(Math.random() * phrases.length)];
+        box.style.display = 'block';
+        setTimeout(() => { box.style.display = 'none'; }, 5000);
+    }
+</script>
+
+</body>
+</html>
